@@ -1,12 +1,7 @@
-import { Sparkle } from "lucide-react";
-
-export default function SectionTitle({ title, accent, label }: {
-  title: string; accent: string; label: string;
-}) {
+export default function SectionTitle({ title, count }: { title: string; count?: number }) {
   return (
-    <div className="section-title">
-      <p className="eyebrow mono"><Sparkle size={14} fill="currentColor" />{label}</p>
-      <h2>{title} <em>{accent}</em></h2>
-    </div>
+    <h2 className="section-title">
+      {title}{count !== undefined && <sup>{String(count).padStart(2, "0")}</sup>}
+    </h2>
   );
 }

@@ -78,7 +78,7 @@ export default function Contact({ socialLinks = [], email }: ContactProps) {
         <section id="contact" className="contact">
             <div className="wrap split">
                 <div>
-                    <SectionTitle title="Let’s" accent="talk" label="Contact"/>
+                    <SectionTitle title="Get in touch" />
                     <div className="contact-email">
                         <a href={"mailto:" + address}>{address}</a>
                         <button type="button" aria-label="Copy email address" onClick={copy}><Copy size={18}/></button>
@@ -107,7 +107,7 @@ export default function Contact({ socialLinks = [], email }: ContactProps) {
                             onChange={e => setFormData({...formData, message:e.target.value})}/>
                     </label>
                     {error && <p role="alert">{error}</p>}
-                    <button className="pill solid" type="submit" disabled={isSubmitting || submitted}>
+                    <button className="action" type="submit" disabled={isSubmitting || submitted}>
                         {isSubmitting ? "Sending…" : submitted ? "Message sent" : "Send message"} <ArrowUpRight size={18}/>
                     </button>
                 </form>

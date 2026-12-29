@@ -7,7 +7,7 @@ export default function Experience({ experience }: { experience: Role[] }) {
   if (!experience.length) return null;
   return (
     <section className="wrap block-section split" id="experience">
-      <SectionTitle title="Work" accent="experience" label="Career" />
+      <SectionTitle title="Experience" />
       <div className="timeline">
         {experience.map((role,i) => (
           <details key={role.id} open={i===0 || !role.description} className="job">
