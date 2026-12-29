@@ -8,14 +8,15 @@ export default function ScrollToTop() {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    const footer = document.querySelector(".portfolio footer");
     const toggleVisibility = () => {
-      const nearFooter = footer && footer.getBoundingClientRect().top < window.innerHeight;
-      setIsVisible(window.scrollY > 300 && !nearFooter);
+      if (window.scrollY > 300) {
+        setIsVisible(true);
+      } else {
+        setIsVisible(false);
+      }
     };
 
-    toggleVisibility();
-    window.addEventListener("scroll", toggleVisibility, { passive: true });
+    window.addEventListener("scroll", toggleVisibility);
     return () => window.removeEventListener("scroll", toggleVisibility);
   }, []);
 

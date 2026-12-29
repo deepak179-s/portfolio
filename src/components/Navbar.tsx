@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { motion, useScroll } from "framer-motion";
 import ThemeToggle from "./ThemeToggle";
+import BackgroundMusic from "./BackgroundMusic";
 
 export default function Navbar({ sections }: { sections: {id: string; label: string}[] }) {
   const [open, setOpen] = useState(false);
@@ -34,8 +35,9 @@ export default function Navbar({ sections }: { sections: {id: string; label: str
     <header className={`mast ${scrolled ? "compact" : ""} ${open ? "expanded" : ""}`}>
       <nav className="wrap" aria-label="Main">
         <a className="mark" href="#hero" onClick={() => setOpen(false)} aria-label="Deepak Kumar home">
-          <svg width="48" height="32" viewBox="5 12 56 40" aria-hidden="true">
-            <path d="M7 16h10a16 16 0 1 1 0 32H7zm7 7v18h3a9 9 0 0 0 0-18zM34 16h7v13l10-13h8L47 31l12 17h-9l-9-14v14h-7z" fill="currentColor" fillRule="evenodd"/>
+          <svg width="56" height="41" viewBox="0 0 62 46" aria-hidden="true">
+            <path fill="none" stroke="currentColor" strokeWidth="4.5" d="M4 9h7a14 14 0 0 1 0 28H4zM31 7v32m16-31L32 23l17 15"/>
+            <path fill="#ffbd98" d="m54 1 1.8 5.2L61 8l-5.2 1.8L54 15l-1.8-5.2L47 8l5.2-1.8z"/>
           </svg>
         </a>
         <div className="nav-links" id="navigation">
@@ -48,8 +50,9 @@ export default function Navbar({ sections }: { sections: {id: string; label: str
           ))}
         </div>
         <div className="utilities">
+          <BackgroundMusic />
           <ThemeToggle />
-          <a href="#contact" className="action" onClick={() => setOpen(false)}>Contact <ArrowUpRight size={16}/></a>
+          <a href="#contact" className="pill" onClick={() => setOpen(false)}>Let’s talk <ArrowUpRight size={16}/></a>
           <button type="button" className="menu" aria-label="Toggle navigation" aria-expanded={open}
             aria-controls="navigation" onClick={() => setOpen(!open)}>
             {open ? <X/> : <Menu/>}

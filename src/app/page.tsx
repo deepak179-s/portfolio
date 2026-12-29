@@ -32,7 +32,7 @@ export default async function Home() {
 
   try {
     const [profileRes, projectsRes, experienceRes, educationRes, certsRes, skillsRes, linksRes] = await Promise.all([
-      supabase.from("profile").select("name,email,bio,about,cv_url").single(),
+      supabase.from("profile").select("*").single(),
       supabase.from("projects").select("*").order("order_index", { ascending: true }),
       supabase.from("experience").select("*").order("order_index", { ascending: true }),
       supabase.from("education").select("*").order("order_index", { ascending: true }),
@@ -67,7 +67,8 @@ export default async function Home() {
   }
 
   const sections = [
-    ...(projects.length ? [{ id: "projects", label: "Projects" }] : []),
+    { id: "hero", label: "Home" },
+    ...(projects.length ? [{ id: "projects", label: "Work" }] : []),
     { id: "about", label: "About" },
     ...(skills.length ? [{ id: "skills", label: "Skills" }] : []),
     ...(experience.length ? [{ id: "experience", label: "Experience" }] : []),
@@ -80,7 +81,7 @@ export default async function Home() {
       <a href="#content" className="skip-link">Skip to content</a>
       <Navbar sections={sections} />
       <main id="content">
-        <Hero profile={profile} socialLinks={displaySocialLinks} />
+        <Hero hasProjects={!!projects.length} profile={profile} socialLinks={displaySocialLinks} />
         <Projects projects={projects} />
         <About profile={profile} />
         <Skills skills={skills} />

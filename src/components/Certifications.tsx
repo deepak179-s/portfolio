@@ -7,7 +7,7 @@ export default function Certifications({ certifications }: { certifications: Cer
   if (!certifications.length) return null;
   return (
     <section className="wrap block-section" id="certifications">
-      <SectionTitle title="Certifications" />
+      <SectionTitle title="Professional" accent="certifications" label="Credentials" />
       <ul>
         {certifications.map(cert => (
           <li className="credential" key={cert.id}>

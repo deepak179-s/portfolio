@@ -90,9 +90,9 @@ export default function Projects({ projects }: { projects: Project[] }) {
   return (
     <section className="block-section wrap" id="projects">
       <div className="section-row">
-        <SectionTitle title="Selected projects" count={projects.length} />
+        <SectionTitle title="Selected" accent="work" label="Projects" />
         <div className="view-mode" role="group" aria-label="Project layout">
-          <button aria-label="Grid view" aria-pressed={!list} onClick={() => setList(false)}><Grid2X2 size={17}/></button>
+          <button aria-label="Grid view" aria-pressed={!list} onClick={() => setList(false)}><Grid2X2 size={18}/></button>
           <button aria-label="List view" aria-pressed={list} onClick={() => setList(true)}><List size={20}/></button>
         </div>
       </div>
@@ -101,11 +101,17 @@ export default function Projects({ projects }: { projects: Project[] }) {
           <motion.article key={project.id} layout={reduced ? false : "position"}
             className="work" initial={false} transition={{type:"spring", stiffness:220, damping:28}}>
             <button className="open-project" onClick={() => setSelected(i)}
-              aria-label={`View ${project.title} details`}>
+              aria-label={`View ${project.title} details`}
+              onPointerMove={e => {
+                if (reduced || list || e.pointerType !== "mouse") return;
+                const box = e.currentTarget.getBoundingClientRect();
+                e.currentTarget.style.setProperty("--rx", ((.5 - (e.clientY-box.top)/box.height)*8) + "deg");
+                e.currentTarget.style.setProperty("--ry", (((e.clientX-box.left)/box.width-.5)*9) + "deg");
+              }}>
               <span className="showcase"><Preview project={project}/></span>
               <span className="work-index mono">{number(i+1)}</span>
               <span className="work-title">{project.title}</span>
-              <span className="round-link"><ArrowUpRight size={20}/></span>
+              <span className="round-link"><ArrowUpRight size={22}/></span>
             </button>
             <div className="work-copy">
               <p>{project.description.split("\n")[0]}</p>

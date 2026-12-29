@@ -6,8 +6,8 @@ import { GitHubCalendar } from "react-github-calendar";
 import { useTheme } from "next-themes";
 
 const palette = {
-  light: ["#eae9e4", "#facfbb", "#fc9b77", "#e85d34", "#a93a1b"],
-  dark: ["#2a2926", "#653325", "#b54a2a", "#ed7247", "#ffb389"],
+  light: ["#ebe9f2", "#d6cbf9", "#aa97ea", "#8964dc", "#6139b9"],
+  dark: ["#212232", "#4c3e73", "#8364bf", "#c6a8ff", "#ffc4a1"],
 };
 
 export default function GitHub() {

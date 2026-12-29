@@ -6,7 +6,7 @@ export default function Education({ education }: { education: Degree[] }) {
   if (!education.length) return null;
   return (
     <section className="wrap block-section" id="education">
-      <SectionTitle title="Education" />
+      <SectionTitle title="My" accent="education" label="Academic background" />
       <div className="degrees">
         {education.map(degree => (
           <article key={degree.id}>
