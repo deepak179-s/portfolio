@@ -39,8 +39,8 @@ export default function About({ profile }: AboutProps) {
                     transition={{ duration: 0.5, type: "spring", stiffness: 100 }}
                     className="mb-12 text-left"
                 >
-                    <p className="text-xs font-bold tracking-widest text-text-secondary uppercase mb-3 ml-1">About</p>
-                    <h2 className="text-4xl sm:text-5xl font-bold text-text-primary mb-8">Me</h2>
+
+                    <h2 className="text-4xl sm:text-5xl font-bold text-text-primary mb-8">About me</h2>
                 </motion.div>
 
                 <motion.div

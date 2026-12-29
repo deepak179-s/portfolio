@@ -1,3 +1,4 @@
+import type { SocialLink } from "@/types";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import SkillsHighlight from "@/components/SkillsHighlight";
@@ -28,7 +29,7 @@ export default async function Home() {
   let education = [];
   let certifications = [];
   let skills = [];
-  let socialLinks = [];
+  let socialLinks: SocialLink[] = [];
 
   try {
     console.log("Fetching data from Supabase...");
@@ -57,12 +58,12 @@ export default async function Home() {
   // Extract config
   let showLeetCode = true;
   let showGitHub = true;
-  let displaySocialLinks = [];
+  let displaySocialLinks: SocialLink[] = [];
 
   if (socialLinks && socialLinks.length > 0) {
-    displaySocialLinks = socialLinks.filter((link: any) => !link.platform.startsWith('config:'));
-    const lcConf = socialLinks.find((link: any) => link.platform === 'config:show_leetcode');
-    const ghConf = socialLinks.find((link: any) => link.platform === 'config:show_github');
+    displaySocialLinks = socialLinks.filter((link) => !link.platform.startsWith('config:'));
+    const lcConf = socialLinks.find((link) => link.platform === 'config:show_leetcode');
+    const ghConf = socialLinks.find((link) => link.platform === 'config:show_github');
     
     if (lcConf) showLeetCode = lcConf.url === 'true';
     if (ghConf) showGitHub = ghConf.url === 'true';
@@ -70,10 +71,19 @@ export default async function Home() {
 
   return (
     <>
-      <Navbar />
+      <Navbar sections={[
+        "hero",
+        ...(!skills.length ? ["skills"] : []),
+        ...(projects.length ? ["projects"] : []),
+        ...(skills.length ? ["skills"] : []),
+        ...(experience.length ? ["experience"] : []),
+        ...(education.length ? ["education"] : []),
+        ...(certifications.length ? ["certifications"] : []),
+        "about",
+      ]} />
       <main>
-        <Hero profile={profile} socialLinks={displaySocialLinks} />
-        <SkillsHighlight />
+        <Hero hasProjects={projects.length > 0} profile={profile} socialLinks={displaySocialLinks} />
+        <SkillsHighlight standalone={!skills.length} />
         <Projects projects={projects} />
         <Skills skills={skills} />
         {showLeetCode && <LeetCode />}

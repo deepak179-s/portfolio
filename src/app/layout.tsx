@@ -3,11 +3,8 @@ import { Inter } from "next/font/google";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import ScrollToTop from "@/components/ScrollToTop";
 import { Toaster } from "react-hot-toast";
-import dynamic from "next/dynamic";
 import BackgroundMusic from "@/components/BackgroundMusic";
 import "./globals.css";
-
-const FloatingBackground = dynamic(() => import("@/components/FloatingBackground"));
 
 const inter = Inter({
   variable: "--font-inter",
@@ -46,7 +43,6 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning className={`${inter.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-background text-text-primary font-sans relative z-10">
         <ThemeProvider>
-          <FloatingBackground />
           <div className="relative z-10">{children}</div>
           <ScrollToTop />
           <BackgroundMusic />

@@ -4,13 +4,13 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Github as GithubIcon, ExternalLink, GitFork, Star, Code2 } from "lucide-react";
 import { GitHubCalendar } from "react-github-calendar";
+import { useTheme } from "next-themes";
 
 export default function GitHub() {
-    const [mounted, setMounted] = useState(false);
+    const { resolvedTheme } = useTheme();
     const [stats, setStats] = useState({ repos: -1, stars: -1, contributions: -1 });
 
     useEffect(() => {
-        setMounted(true);
 
         const fetchGitHubStats = async () => {
             try {
@@ -68,7 +68,7 @@ export default function GitHub() {
                                 <div className="w-full flex flex-col md:flex-row justify-between items-center gap-8">
                                     <div className="flex-shrink-0 flex items-center gap-6">
                                         <div className="w-24 h-24 rounded-full bg-gradient-to-br from-accent to-blue-400 flex items-center justify-center text-white text-4xl font-bold shadow-lg shadow-accent/20">
-                                            DS
+                                            DK
                                         </div>
                                         <div>
                                             <h3 className="text-3xl font-bold text-text-primary mb-1">Deepak Kumar</h3>
@@ -98,12 +98,12 @@ export default function GitHub() {
 
                                 {/* Contribution Graph (Heatmap) - Now Full Width */}
                                 <div className="w-full overflow-hidden overflow-x-auto flex justify-center min-h-[150px] bg-background/50 p-6 rounded-xl border border-border">
-                                    {mounted ? (
+                                    {resolvedTheme ? (
                                         <div className="min-w-max">
                                             <GitHubCalendar
                                                 username="deepak179-s"
                                                 theme={githubTheme}
-                                                colorScheme="dark"
+                                                colorScheme={resolvedTheme === "light" ? "light" : "dark"}
                                                 labels={{
                                                     totalCount: `${stats.contributions !== -1 ? stats.contributions : '{{count}}'} contributions in the last year`,
                                                 }}
@@ -126,7 +126,7 @@ export default function GitHub() {
                                     href="https://github.com/deepak179-s"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-2 px-6 py-3 bg-accent text-white font-semibold 
+                                    className="inline-flex items-center gap-2 px-6 py-3 bg-accent text-background font-semibold
                                      rounded-xl hover:bg-accent-hover transition-all duration-300 hover:shadow-lg 
                                      hover:shadow-accent/25 hover:-translate-y-0.5"
                                 >

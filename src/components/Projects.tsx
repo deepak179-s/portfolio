@@ -37,9 +37,10 @@ function TechPill({ name, index }: { name: string; index: number }) {
                  transition-colors duration-200 cursor-default"
         >
             {icon && (
-                <img
+                <Image
+                    unoptimized
                     src={icon}
-                    alt={name}
+                    alt=""
                     width={14}
                     height={14}
                     className="flex-shrink-0"
@@ -81,7 +82,7 @@ export default function Projects({ projects = [] }: ProjectsProps) {
                     className="mb-14"
                 >
                     <h2 className="text-3xl sm:text-4xl font-extrabold text-text-primary">
-                        Projects
+                        Selected projects
                     </h2>
                 </motion.div>
 
@@ -108,6 +109,7 @@ export default function Projects({ projects = [] }: ProjectsProps) {
                                         src={project.image}
                                         alt={`${project.title} preview`}
                                         fill
+                                        sizes="(min-width: 768px) 43vw, 90vw"
                                         className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
                                     />
                                 ) : (
@@ -116,12 +118,14 @@ export default function Projects({ projects = [] }: ProjectsProps) {
                                             src={project.image.light}
                                             alt={`${project.title} preview light`}
                                             fill
+                                            sizes="(min-width: 768px) 43vw, 90vw"
                                             className="object-cover object-top group-hover:scale-105 transition-transform duration-500 dark:hidden"
                                         />
                                         <Image
                                             src={project.image.dark}
                                             alt={`${project.title} preview dark`}
                                             fill
+                                            sizes="(min-width: 768px) 43vw, 90vw"
                                             className="object-cover object-top group-hover:scale-105 transition-transform duration-500 hidden dark:block"
                                         />
                                     </>
