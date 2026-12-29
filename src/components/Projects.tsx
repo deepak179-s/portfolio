@@ -47,8 +47,12 @@ function Details({ projects, initial, dismiss }: {
   }
   useEffect(() => {
     const el = dialog.current!;
+    const opener = document.activeElement;
     el.showModal();
-    return () => el.close();
+    return () => {
+      el.close();
+      if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
+    };
   }, []);
 
   return (
