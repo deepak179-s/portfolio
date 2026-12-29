@@ -23,7 +23,7 @@ export default function ScrollToTop() {
   const scrollToTop = () => {
     window.scrollTo({
       top: 0,
-      behavior: "smooth",
+      behavior: "auto",
     });
   };
 
@@ -37,7 +37,7 @@ export default function ScrollToTop() {
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
           onClick={scrollToTop}
-          className="fixed bottom-6 right-6 p-3 bg-accent text-white rounded-full shadow-lg shadow-accent/30 hover:bg-accent-hover transition-colors z-[40]"
+          className="fixed bottom-6 right-6 p-3 bg-card text-text-primary border border-border rounded-full shadow-lg hover:border-accent transition-colors z-[40]"
           aria-label="Scroll to top"
         >
           <ArrowUp className="w-5 h-5" />

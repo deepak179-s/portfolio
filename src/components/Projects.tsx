@@ -1,205 +1,127 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Github, Globe } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Github, Grid2X2, List, X } from "lucide-react";
 import type { Project } from "@/types";
+import SectionTitle from "./SectionTitle";
 
-import { techIcons } from "@/utils/icons";
+const number = (n: number) => String(n).padStart(2, "0");
 
-
-
-const container = {
-    hidden: { opacity: 0 },
-    show: {
-        opacity: 1,
-        transition: { staggerChildren: 0.15, delayChildren: 0.1 },
-    },
-};
-
-const cardVariant = {
-    hidden: { opacity: 0, y: 30 },
-    show: { opacity: 1, y: 0, transition: { duration: 0.5 } },
-};
-
-function TechPill({ name, index }: { name: string; index: number }) {
-    const icon = techIcons[name];
-    return (
-        <motion.span
-            initial={{ opacity: 0, scale: 0.7 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.3, delay: index * 0.05 }}
-            viewport={{ once: true }}
-            whileHover={{ scale: 1.1, y: -3 }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold 
-                 text-accent bg-accent/10 rounded-full border border-accent/20
-                 hover:bg-accent/20 hover:border-accent/40 hover:shadow-md hover:shadow-accent/10
-                 transition-colors duration-200 cursor-default"
-        >
-            {icon && (
-                <Image
-                    unoptimized
-                    src={icon}
-                    alt=""
-                    width={14}
-                    height={14}
-                    className="flex-shrink-0"
-                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                />
-            )}
-            {name}
-        </motion.span>
-    );
+function Preview({ project }: { project: Project }) {
+  const src = project.image_url as string | { dark: string; light: string } | null;
+  if (!src) return <span className="no-image">{project.title}</span>;
+  const images = typeof src === "string" ? [src] : [src.dark, src.light];
+  return (
+    <span className="screen">
+      {images.map((url, i) => (
+        <Image key={i} src={url} alt="" fill sizes="(max-width: 760px) 92vw, 55vw"
+          className={images.length === 1 ? "" : i ? "dark:hidden" : "hidden dark:block"} />
+      ))}
+    </span>
+  );
 }
 
-interface ProjectsProps {
-    projects?: Project[];
+function Links({ project }: { project: Project }) {
+  return (
+    <div className="project-links">
+      {project.demo_url && <a className="link" href={project.demo_url} target="_blank" rel="noreferrer">
+        Live demo <ArrowUpRight size={16} /></a>}
+      {project.github_url && <a className="link" href={project.github_url} target="_blank" rel="noreferrer">
+        <Github size={16} /> Source code</a>}
+    </div>
+  );
 }
 
-export default function Projects({ projects = [] }: ProjectsProps) {
-    if (!projects || projects.length === 0) return null;
+function Details({ projects, initial, dismiss }: {
+  projects: Project[]; initial: number; dismiss: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [current, setCurrent] = useState(initial);
+  const project = projects[current];
+  const [summary, ...points] = project.description.split("\n").filter(s => s.trim());
+  function change(step: number) {
+    setCurrent(i => (i + step + projects.length) % projects.length);
+    dialog.current?.scrollTo(0, 0);
+  }
+  useEffect(() => {
+    const el = dialog.current!;
+    el.showModal();
+    return () => el.close();
+  }, []);
 
-    const displayProjects = projects.map(p => ({
-        title: p.title,
-        subtitle: "", 
-        systemLine: p.description.split("\n")[0] || "",
-        bullets: p.description.split("\n").slice(1).filter(b => b.trim() !== ""),
-        tech: p.tech_stack || [],
-        github: p.github_url || "",
-        live: p.demo_url || "",
-        image: (p.image_url || "/splitr.png") as string | { light: string; dark: string }
-    }));
+  return (
+    <dialog ref={dialog} className="case-study" aria-labelledby="case-title"
+      onCancel={dismiss} onClick={event => { if (event.target === event.currentTarget) dismiss(); }}
+      onKeyDown={event => {
+        if (event.key === "ArrowRight") change(1);
+        if (event.key === "ArrowLeft") change(-1);
+      }}>
+      <div className="case-tools">
+        <span className="mono" aria-live="polite">Project {number(current+1)} / {number(projects.length)}</span>
+        {projects.length > 1 && <>
+          <button aria-label="Previous project" onClick={() => change(-1)}><ArrowLeft size={18} /></button>
+          <button aria-label="Next project" onClick={() => change(1)}><ArrowRight size={18} /></button>
+        </>}
+        <button aria-label="Close project" onClick={dismiss}><X size={20} /></button>
+      </div>
+      <article key={project.id} className="case-body">
+        <h3 id="case-title">{project.title}</h3>
+        <p>{summary}</p>
+        <Links project={project} />
+        <div className="case-image"><Preview project={project} /></div>
+        {points.length > 0 && <ul>{points.map((line,i) => <li key={i}>{line}</li>)}</ul>}
+        <div className="tags">{project.tech_stack?.map(tech => <span key={tech}>{tech}</span>)}</div>
+      </article>
+    </dialog>
+  );
+}
 
-    return (
-        <section id="projects" className="py-20 px-4 sm:px-6">
-            <div className="max-w-6xl mx-auto">
-                {/* Header */}
-                <motion.div
-                    initial={{ opacity: 0, y: 30 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6 }}
-                    viewport={{ once: true }}
-                    className="mb-14"
-                >
-                    <h2 className="text-3xl sm:text-4xl font-extrabold text-text-primary">
-                        Selected projects
-                    </h2>
-                </motion.div>
-
-                {/* Project Cards */}
-                <motion.div
-                    variants={container}
-                    initial="hidden"
-                    whileInView="show"
-                    viewport={{ once: true }}
-                    className="grid grid-cols-1 md:grid-cols-2 gap-6"
-                >
-                    {displayProjects.map((project, idx) => (
-                        <motion.div
-                            key={project.title + idx}
-                            variants={cardVariant}
-                            className="group bg-card/60 backdrop-blur-sm rounded-2xl border border-border overflow-hidden
-                         hover:border-accent/40 hover:shadow-2xl hover:shadow-accent/10 hover:-translate-y-1
-                         transition-all duration-300"
-                        >
-                            {/* Project Image */}
-                            <div className="relative w-full aspect-[16/10] overflow-hidden bg-background">
-                                {typeof project.image === 'string' ? (
-                                    <Image
-                                        src={project.image}
-                                        alt={`${project.title} preview`}
-                                        fill
-                                        sizes="(min-width: 768px) 43vw, 90vw"
-                                        className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                                    />
-                                ) : (
-                                    <>
-                                        <Image
-                                            src={project.image.light}
-                                            alt={`${project.title} preview light`}
-                                            fill
-                                            sizes="(min-width: 768px) 43vw, 90vw"
-                                            className="object-cover object-top group-hover:scale-105 transition-transform duration-500 dark:hidden"
-                                        />
-                                        <Image
-                                            src={project.image.dark}
-                                            alt={`${project.title} preview dark`}
-                                            fill
-                                            sizes="(min-width: 768px) 43vw, 90vw"
-                                            className="object-cover object-top group-hover:scale-105 transition-transform duration-500 hidden dark:block"
-                                        />
-                                    </>
-                                )}
-                            </div>
-
-                            {/* Content */}
-                            <div className="p-6">
-                                {/* Title row */}
-                                <div className="flex items-start justify-between gap-3 mb-2">
-                                    <div>
-                                        <h3 className="text-xl font-bold text-text-primary group-hover:text-accent transition-colors">
-                                            {project.title}
-                                        </h3>
-                                        {project.subtitle && <p className="text-sm text-text-secondary mt-0.5">{project.subtitle}</p>}
-                                    </div>
-                                    <div className="flex items-center gap-2 flex-shrink-0">
-                                        {project.live && (
-                                            <a
-                                                href={project.live}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="p-2 rounded-lg border border-border text-text-secondary 
-                                 hover:text-accent hover:border-accent/50 transition-all duration-200"
-                                                aria-label={`Visit ${project.title} live`}
-                                            >
-                                                <Globe className="w-4 h-4" />
-                                            </a>
-                                        )}
-                                        {project.github && (
-                                            <a
-                                                href={project.github}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="p-2 rounded-lg border border-border text-text-secondary 
-                                 hover:text-accent hover:border-accent/50 transition-all duration-200"
-                                                aria-label={`View ${project.title} on GitHub`}
-                                            >
-                                                <Github className="w-4 h-4" />
-                                            </a>
-                                        )}
-                                    </div>
-                                </div>
-
-                                {/* System line + bullets */}
-                                {project.systemLine && (
-                                    <p className="text-sm text-text-primary font-medium leading-relaxed mb-2">
-                                        {project.systemLine}
-                                    </p>
-                                )}
-                                {project.bullets && project.bullets.length > 0 && (
-                                    <ul className="space-y-1 mb-4">
-                                        {project.bullets.map((bullet, i) => (
-                                            <li key={i} className="flex items-start gap-2 text-sm text-text-secondary leading-relaxed">
-                                                <span className="text-accent mt-1.5 text-[6px]">●</span>
-                                                {bullet}
-                                            </li>
-                                        ))}
-                                    </ul>
-                                )}
-
-                                {/* Animated tech pills with logos */}
-                                {project.tech && project.tech.length > 0 && (
-                                    <div className="flex flex-wrap gap-2 mt-4">
-                                        {project.tech.map((t, i) => (
-                                            <TechPill key={t} name={t} index={i} />
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                        </motion.div>
-                    ))}
-                </motion.div>
+export default function Projects({ projects }: { projects: Project[] }) {
+  const [list, setList] = useState(false);
+  const [selected, setSelected] = useState<number | null>(null);
+  const reduced = useReducedMotion();
+  if (!projects.length) return null;
+  return (
+    <section className="block-section wrap" id="projects">
+      <div className="section-row">
+        <SectionTitle title="Selected" accent="work" label="Projects" />
+        <div className="view-mode" role="group" aria-label="Project layout">
+          <button aria-label="Grid view" aria-pressed={!list} onClick={() => setList(false)}><Grid2X2 size={18}/></button>
+          <button aria-label="List view" aria-pressed={list} onClick={() => setList(true)}><List size={20}/></button>
+        </div>
+      </div>
+      <div className={`works ${list ? "is-list" : "is-grid"}`}>
+        {projects.map((project, i) => (
+          <motion.article key={project.id} layout={reduced ? false : "position"}
+            className="work" initial={false} transition={{type:"spring", stiffness:220, damping:28}}>
+            <button className="open-project" onClick={() => setSelected(i)}
+              aria-label={`View ${project.title} details`}
+              onPointerMove={e => {
+                if (reduced || list || e.pointerType !== "mouse") return;
+                const box = e.currentTarget.getBoundingClientRect();
+                e.currentTarget.style.setProperty("--rx", ((.5 - (e.clientY-box.top)/box.height)*8) + "deg");
+                e.currentTarget.style.setProperty("--ry", (((e.clientX-box.left)/box.width-.5)*9) + "deg");
+              }}>
+              <span className="showcase"><Preview project={project}/></span>
+              <span className="work-index mono">{number(i+1)}</span>
+              <span className="work-title">{project.title}</span>
+              <span className="round-link"><ArrowUpRight size={22}/></span>
+            </button>
+            <div className="work-copy">
+              <p>{project.description.split("\n")[0]}</p>
+              <div className="tags">
+                {project.tech_stack?.slice(0,4).map(tech => <span key={tech}>{tech}</span>)}
+                {project.tech_stack?.length > 4 && <button onClick={() => setSelected(i)}
+                  aria-label={`All technologies for ${project.title}`}>+{project.tech_stack.length-4}</button>}
+              </div>
+              <Links project={project} />
             </div>
-        </section>
-    );
+          </motion.article>
+        ))}
+      </div>
+      {selected !== null && <Details projects={projects} initial={selected} dismiss={() => setSelected(null)} />}
+    </section>
+  );
 }

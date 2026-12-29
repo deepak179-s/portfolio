@@ -1,7 +1,9 @@
 "use client";
 
-import LightSculpture from "./LightSculpture";
-import { Github, Linkedin, Mail, FileText, ArrowUpRight, Link as LinkIcon, Twitter, Facebook, Instagram, Youtube } from "lucide-react";
+import NightSky from "./NightSky";
+import { useEffect, useState } from "react";
+import { ArrowDown, Pause, Play, Globe2 } from "lucide-react";
+import { Github, Linkedin, Mail, ArrowUpRight, Link as LinkIcon, Twitter, Facebook, Instagram, Youtube } from "lucide-react";
 import type { Profile, SocialLink } from "@/types";
 
 interface HeroProps {
@@ -25,7 +27,17 @@ const getIcon = (platform: string) => {
 
 export default function Hero({ hasProjects, profile, socialLinks = [] }: HeroProps) {
     const name = profile?.name || "Deepak Kumar";
-    const bioText = profile?.bio || "I am a B.Tech CSE student specializing in Machine Learning and Data Science.";
+    const [paused, setPaused] = useState(false);
+    const [time, setTime] = useState("");
+    useEffect(() => {
+        const clock = new Intl.DateTimeFormat("en-GB", {
+            hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata",
+        });
+        const update = () => setTime(clock.format(new Date()));
+        update();
+        const timer = window.setInterval(update, 15000);
+        return () => window.clearInterval(timer);
+    }, []);
     const cvUrl = profile?.cv_url || "https://drive.google.com/file/d/1hjHBFBXq13E9bsxwfzi2lFCfSk4i-_eu/view?usp=sharing";
 
     // Fallback socials if empty
@@ -44,33 +56,40 @@ export default function Hero({ hasProjects, profile, socialLinks = [] }: HeroPro
         : defaultSocials;
 
     const [first, ...rest] = name.trim().split(/\s+/);
+    const next = hasProjects ? "#projects" : "#about";
     return (
-        <section id="hero">
-            <div className="hero-inner">
+        <section id="hero" className={paused ? "paused" : ""}>
+            <NightSky paused={paused} />
+            <div className="wrap hero-frame">
                 <div className="intro">
-                    <p className="availability"><span />Available for opportunities</p>
-                    <h1>{first} <span>{rest.join(" ")}.</span></h1>
-                    <p className="role">AI Engineer <span>&amp;</span> Full-Stack Developer</p>
-                    <p className="bio">{bioText}</p>
+                    <p className="available"><span /> Available for opportunities</p>
+                    <h1><span>{first}</span> <em>{rest.join(" ")}.</em></h1>
+                    <p className="role">AI Engineer <span aria-hidden="true">✦</span> Full-Stack Developer</p>
                     <div className="actions">
-                        <a className="primary-action" href={hasProjects ? "#projects" : "https://github.com/deepak179-s?tab=repositories"}>
-                            View projects <ArrowUpRight size={19} />
+                        <a className="pill solid" href={next}>
+                            {hasProjects ? "View my work" : "About me"} <ArrowDown size={17} />
                         </a>
-                        <a href={cvUrl} target="_blank" rel="noopener noreferrer">
-                            <FileText size={17} /> Resume
+                        <a className="pill" href={cvUrl} target="_blank" rel="noopener noreferrer">
+                            Résumé <ArrowUpRight size={18} />
                         </a>
                     </div>
+                </div>
+                <div className="hero-foot">
                     <div className="socials">
                         {displaySocials.map(({ href, label, icon: Icon }) => (
-                            <a key={href} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
-                                <Icon size={21} strokeWidth={1.7} />
+                            <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
+                                <Icon size={20} strokeWidth={1.7} />
                             </a>
                         ))}
                     </div>
-                </div>
-                <div className="art" aria-hidden="true">
-                    <LightSculpture />
-                    <i /><i /><i /><i />
+                    <a className="scroll-cue mono" href={next}><span /> Scroll to explore</a>
+                    <div className="local-time mono">
+                        <Globe2 size={16} /> India <time>{time} IST</time>
+                        <button type="button" onClick={() => setPaused(!paused)}
+                            aria-label={paused ? "Play sky animation" : "Pause sky animation"}>
+                            {paused ? <Play size={14} /> : <Pause size={14} />}
+                        </button>
+                    </div>
                 </div>
             </div>
         </section>

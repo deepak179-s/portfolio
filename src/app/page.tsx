@@ -1,7 +1,6 @@
 import type { SocialLink } from "@/types";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
-import SkillsHighlight from "@/components/SkillsHighlight";
 import Projects from "@/components/Projects";
 import Skills from "@/components/Skills";
 import Experience from "@/components/Experience";
@@ -32,7 +31,6 @@ export default async function Home() {
   let socialLinks: SocialLink[] = [];
 
   try {
-    console.log("Fetching data from Supabase...");
     const [profileRes, projectsRes, experienceRes, educationRes, certsRes, skillsRes, linksRes] = await Promise.all([
       supabase.from("profile").select("*").single(),
       supabase.from("projects").select("*").order("order_index", { ascending: true }),
@@ -42,7 +40,6 @@ export default async function Home() {
       supabase.from("skills").select("*").order("order_index", { ascending: true }),
       supabase.from("social_links").select("*").order("order_index", { ascending: true }),
     ]);
-    console.log("Data fetched!");
 
     profile = profileRes.data;
     projects = projectsRes.data || [];
@@ -69,32 +66,33 @@ export default async function Home() {
     if (ghConf) showGitHub = ghConf.url === 'true';
   }
 
+  const sections = [
+    { id: "hero", label: "Home" },
+    ...(projects.length ? [{ id: "projects", label: "Work" }] : []),
+    { id: "about", label: "About" },
+    ...(skills.length ? [{ id: "skills", label: "Skills" }] : []),
+    ...(experience.length ? [{ id: "experience", label: "Experience" }] : []),
+    ...(education.length ? [{ id: "education", label: "Education" }] : []),
+    ...(certifications.length ? [{ id: "certifications", label: "Certifications" }] : []),
+  ];
+
   return (
-    <>
-      <Navbar sections={[
-        "hero",
-        ...(!skills.length ? ["skills"] : []),
-        ...(projects.length ? ["projects"] : []),
-        ...(skills.length ? ["skills"] : []),
-        ...(experience.length ? ["experience"] : []),
-        ...(education.length ? ["education"] : []),
-        ...(certifications.length ? ["certifications"] : []),
-        "about",
-      ]} />
-      <main>
-        <Hero hasProjects={projects.length > 0} profile={profile} socialLinks={displaySocialLinks} />
-        <SkillsHighlight standalone={!skills.length} />
+    <div className="portfolio">
+      <a href="#content" className="skip-link">Skip to content</a>
+      <Navbar sections={sections} />
+      <main id="content">
+        <Hero hasProjects={!!projects.length} profile={profile} socialLinks={displaySocialLinks} />
         <Projects projects={projects} />
+        <About profile={profile} />
         <Skills skills={skills} />
-        {showLeetCode && <LeetCode />}
         {showGitHub && <GitHub />}
+        {showLeetCode && <LeetCode />}
         <Experience experience={experience} />
         <Education education={education} />
         <Certifications certifications={certifications} />
-        <About profile={profile} />
         <Contact socialLinks={displaySocialLinks} email={profile?.email} />
       </main>
-      <Footer socialLinks={displaySocialLinks} profile={profile} />
-    </>
+      <Footer profile={profile} />
+    </div>
   );
 }
